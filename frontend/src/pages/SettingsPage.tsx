@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { api } from '../services/api';
 import { useProfileStore } from '../stores/profileStore';
-import { Settings, Volume2, Type, Eye, Zap, Globe, Trash2, Save } from 'lucide-react';
+import { Volume2, Eye, Globe, Trash2, Save, Check, Mic } from 'lucide-react';
 
 export function SettingsPage() {
   const { profile, updateProfile } = useProfileStore();
@@ -48,151 +48,192 @@ export function SettingsPage() {
   };
 
   return (
-    <div className="max-w-lg mx-auto px-4 py-6 space-y-6">
-      <h2 className="text-xl font-bold text-swayam-700">
-        Settings <span className="text-sm text-swayam-400">सेटिंग</span>
-      </h2>
+    <div className="max-w-2xl mx-auto px-gutter py-8 space-y-6">
+      <div>
+        <h1 className="font-editorial text-title text-forest">Settings</h1>
+        <p className="text-support text-ink-tertiary mt-0.5">सेटिंग · Personalise how Swayam works for you</p>
+      </div>
 
-      <div className="space-y-4">
-        <Section icon={Globe} title="Language / भाषा">
+      <div className="space-y-5">
+        {/* Language */}
+        <SettingsSection icon={Globe} title="Language" subtitle="भाषा">
+          <p className="text-support text-ink-tertiary mb-3">Which language would you like to use?</p>
           <div className="grid grid-cols-3 gap-2">
-            {(['hi', 'en', 'hi-en'] as const).map((lang) => (
+            {([
+              { value: 'hi', label: 'हिंदी', sub: 'Hindi' },
+              { value: 'en', label: 'English', sub: 'अंग्रेज़ी' },
+              { value: 'hi-en', label: 'Hinglish', sub: 'दोनों' },
+            ] as const).map((lang) => (
               <button
-                key={lang}
-                onClick={() => updateProfile({ preferred_language: lang, response_language: lang })}
-                className={`text-sm py-2 rounded-lg transition-colors ${
-                  profile.preferred_language === lang
-                    ? 'bg-swayam-500 text-white'
-                    : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
-                }`}
+                key={lang.value}
+                onClick={() => updateProfile({ preferred_language: lang.value, response_language: lang.value })}
+                className={`py-2.5 rounded-lg transition-all duration-250 text-center
+                  ${profile.preferred_language === lang.value
+                    ? 'bg-forest text-white'
+                    : 'bg-sage-50 text-ink-secondary hover:bg-sage-100'
+                  }`}
               >
-                {lang === 'hi' ? 'हिंदी' : lang === 'en' ? 'English' : 'Hinglish'}
+                <span className="text-[0.875rem] font-medium block">{lang.label}</span>
+                <span className={`text-[0.6875rem] block ${profile.preferred_language === lang.value ? 'text-white/70' : 'text-ink-faint'}`}>
+                  {lang.sub}
+                </span>
               </button>
             ))}
           </div>
-        </Section>
+        </SettingsSection>
 
-        <Section icon={Volume2} title="Voice / आवाज़">
-          <RangeInput
-            label="Pause Tolerance"
-            labelHi="रुकने की सहनशीलता"
-            value={profile.pause_tolerance_ms}
-            min={2000}
-            max={8000}
-            step={500}
-            format={(v) => `${(v / 1000).toFixed(1)}s`}
-            onChange={(v) => updateProfile({ pause_tolerance_ms: v })}
-          />
-          <RangeInput
-            label="Response Speed"
-            labelHi="जवाब की गति"
-            value={profile.response_speed}
-            min={0.5}
-            max={1.5}
-            step={0.1}
-            format={(v) => `${v.toFixed(1)}x`}
-            onChange={(v) => updateProfile({ response_speed: v })}
-          />
-          <RangeInput
-            label="Volume"
-            labelHi="आवाज़"
-            value={profile.response_volume}
-            min={0.2}
-            max={1.0}
-            step={0.1}
-            format={(v) => `${Math.round(v * 100)}%`}
-            onChange={(v) => updateProfile({ response_volume: v })}
-          />
-        </Section>
+        {/* How Swayam listens */}
+        <SettingsSection icon={Mic} title="How Swayam listens" subtitle="सुनने का तरीका">
+          <div className="space-y-5">
+            <SettingsRange
+              label="How much time between words?"
+              description="Longer pauses mean Swayam waits more before responding"
+              value={profile.pause_tolerance_ms}
+              min={2000}
+              max={8000}
+              step={500}
+              format={(v) => `${(v / 1000).toFixed(1)}s`}
+              onChange={(v) => updateProfile({ pause_tolerance_ms: v })}
+            />
+            <div className="flex items-center gap-2 text-support">
+              {profile.calibrated ? (
+                <>
+                  <Check className="w-3.5 h-3.5 text-status-success" strokeWidth={2.5} />
+                  <span className="text-status-success">Calibrated to your speech pattern</span>
+                </>
+              ) : (
+                <span className="text-ink-faint">Use voice on the home page to calibrate automatically</span>
+              )}
+            </div>
+          </div>
+        </SettingsSection>
 
-        <Section icon={Eye} title="Display / दिखावट">
-          <div className="space-y-3">
-            <div className="flex items-center justify-between">
-              <span className="text-sm">Text Size / अक्षर का आकार</span>
-              <div className="flex gap-1">
-                {['small', 'medium', 'large'].map((s) => (
+        {/* How Swayam speaks */}
+        <SettingsSection icon={Volume2} title="How Swayam speaks" subtitle="बोलने का तरीका">
+          <div className="space-y-5">
+            <SettingsRange
+              label="Speaking speed"
+              description="How fast should Swayam speak?"
+              value={profile.response_speed}
+              min={0.5}
+              max={1.5}
+              step={0.1}
+              format={(v) => `${v.toFixed(1)}x`}
+              onChange={(v) => updateProfile({ response_speed: v })}
+            />
+            <SettingsRange
+              label="Volume"
+              description="How loud should Swayam speak?"
+              value={profile.response_volume}
+              min={0.2}
+              max={1.0}
+              step={0.1}
+              format={(v) => `${Math.round(v * 100)}%`}
+              onChange={(v) => updateProfile({ response_volume: v })}
+            />
+          </div>
+        </SettingsSection>
+
+        {/* Display */}
+        <SettingsSection icon={Eye} title="Display" subtitle="दिखावट">
+          <div className="space-y-4">
+            <div>
+              <p className="text-[0.8125rem] text-ink mb-2">Text size</p>
+              <div className="flex gap-2">
+                {[
+                  { value: 'small', label: 'Small', labelClass: 'text-[0.75rem]' },
+                  { value: 'medium', label: 'Medium', labelClass: 'text-[0.875rem]' },
+                  { value: 'large', label: 'Large', labelClass: 'text-[1rem]' },
+                ].map((s) => (
                   <button
-                    key={s}
-                    onClick={() => updateProfile({ text_size: s })}
-                    className={`text-xs px-3 py-1 rounded-lg ${
-                      profile.text_size === s
-                        ? 'bg-swayam-500 text-white'
-                        : 'bg-gray-100 text-gray-600'
-                    }`}
+                    key={s.value}
+                    onClick={() => updateProfile({ text_size: s.value })}
+                    className={`flex-1 py-2 rounded-lg transition-all duration-250 ${s.labelClass}
+                      ${profile.text_size === s.value
+                        ? 'bg-forest text-white font-medium'
+                        : 'bg-sage-50 text-ink-secondary hover:bg-sage-100'
+                      }`}
                   >
-                    {s.charAt(0).toUpperCase() + s.slice(1)}
+                    {s.label}
                   </button>
                 ))}
               </div>
             </div>
-            <Toggle
-              label="High Contrast"
-              labelHi="अधिक कंट्रास्ट"
+
+            <SettingsToggle
+              label="High contrast"
+              description="Increase colour contrast for better visibility"
               value={profile.high_contrast}
               onChange={(v) => updateProfile({ high_contrast: v })}
             />
-            <Toggle
-              label="Reduced Motion"
-              labelHi="कम एनिमेशन"
+            <SettingsToggle
+              label="Reduced motion"
+              description="Minimise animations and transitions"
               value={profile.reduced_motion}
               onChange={(v) => updateProfile({ reduced_motion: v })}
             />
           </div>
-        </Section>
-
-        <Section icon={Zap} title="Calibration / अंशांकन">
-          <p className="text-sm text-gray-500">
-            {profile.calibrated
-              ? `Calibrated. Threshold: ${(profile.pause_tolerance_ms / 1000).toFixed(1)}s`
-              : 'Not calibrated. Use voice workspace to calibrate.'}
-          </p>
-        </Section>
+        </SettingsSection>
       </div>
 
-      <div className="flex gap-3">
+      {/* Action buttons */}
+      <div className="flex gap-3 pt-2">
         <button
           onClick={handleSave}
           disabled={saving}
-          className="flex-1 flex items-center justify-center gap-2 bg-swayam-500 text-white py-3 rounded-xl font-medium hover:bg-swayam-600 transition-colors disabled:opacity-50"
+          className="flex-1 flex items-center justify-center gap-2 bg-forest text-white py-3 rounded-lg
+            font-medium text-[0.875rem] hover:bg-forest-hover transition-colors duration-250 disabled:opacity-50"
         >
-          <Save className="w-4 h-4" />
-          {saved ? 'Saved!' : saving ? 'Saving...' : 'Save Settings'}
+          {saved ? (
+            <><Check className="w-4 h-4" strokeWidth={2.5} /> Saved</>
+          ) : (
+            <><Save className="w-4 h-4" strokeWidth={2} /> {saving ? 'Saving…' : 'Save settings'}</>
+          )}
         </button>
         <button
           onClick={handleDelete}
-          className="flex items-center justify-center gap-2 text-red-500 bg-red-50 px-4 py-3 rounded-xl hover:bg-red-100 transition-colors"
+          className="flex items-center justify-center gap-2 text-status-error bg-status-error-light
+            px-5 py-3 rounded-lg hover:bg-red-100 transition-colors duration-250 text-[0.875rem]"
           aria-label="Delete profile"
         >
-          <Trash2 className="w-4 h-4" />
+          <Trash2 className="w-4 h-4" strokeWidth={2} />
         </button>
       </div>
     </div>
   );
 }
 
-function Section({ icon: Icon, title, children }: { icon: any; title: string; children: React.ReactNode }) {
+function SettingsSection({ icon: Icon, title, subtitle, children }: {
+  icon: typeof Volume2; title: string; subtitle: string; children: React.ReactNode;
+}) {
   return (
-    <div className="bg-white rounded-xl border border-gray-100 p-4">
-      <div className="flex items-center gap-2 mb-3">
-        <Icon className="w-4 h-4 text-swayam-500" />
-        <h3 className="text-sm font-medium text-gray-700">{title}</h3>
+    <div className="bg-surface rounded-xl border border-border-subtle p-5">
+      <div className="flex items-center gap-2.5 mb-4">
+        <div className="w-7 h-7 rounded bg-sage-50 flex items-center justify-center">
+          <Icon className="w-3.5 h-3.5 text-forest" strokeWidth={2} />
+        </div>
+        <div>
+          <h3 className="text-[0.875rem] font-medium text-ink leading-tight">{title}</h3>
+          <p className="text-[0.6875rem] text-ink-faint leading-tight">{subtitle}</p>
+        </div>
       </div>
       {children}
     </div>
   );
 }
 
-function RangeInput({ label, labelHi, value, min, max, step, format, onChange }: {
-  label: string; labelHi: string; value: number;
+function SettingsRange({ label, description, value, min, max, step, format, onChange }: {
+  label: string; description: string; value: number;
   min: number; max: number; step: number;
   format: (v: number) => string; onChange: (v: number) => void;
 }) {
   return (
-    <div className="space-y-1">
-      <div className="flex items-center justify-between text-sm">
-        <span>{label} <span className="text-xs text-gray-400">({labelHi})</span></span>
-        <span className="font-mono text-swayam-600">{format(value)}</span>
+    <div>
+      <div className="flex items-baseline justify-between mb-1">
+        <span className="text-[0.8125rem] text-ink">{label}</span>
+        <span className="text-[0.875rem] font-semibold text-forest font-mono">{format(value)}</span>
       </div>
+      <p className="text-[0.75rem] text-ink-faint mb-2">{description}</p>
       <input
         type="range"
         min={min}
@@ -200,26 +241,32 @@ function RangeInput({ label, labelHi, value, min, max, step, format, onChange }:
         step={step}
         value={value}
         onChange={(e) => onChange(Number(e.target.value))}
-        className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-swayam-500"
+        className="w-full"
         aria-label={label}
       />
     </div>
   );
 }
 
-function Toggle({ label, labelHi, value, onChange }: {
-  label: string; labelHi: string; value: boolean; onChange: (v: boolean) => void;
+function SettingsToggle({ label, description, value, onChange }: {
+  label: string; description: string; value: boolean; onChange: (v: boolean) => void;
 }) {
   return (
-    <div className="flex items-center justify-between">
-      <span className="text-sm">{label} <span className="text-xs text-gray-400">({labelHi})</span></span>
+    <div className="flex items-start justify-between gap-4">
+      <div>
+        <p className="text-[0.8125rem] text-ink">{label}</p>
+        <p className="text-[0.75rem] text-ink-faint">{description}</p>
+      </div>
       <button
         role="switch"
         aria-checked={value}
         onClick={() => onChange(!value)}
-        className={`w-10 h-6 rounded-full transition-colors ${value ? 'bg-swayam-500' : 'bg-gray-300'}`}
+        className={`flex-shrink-0 w-11 h-6 rounded-full transition-colors duration-250 relative
+          ${value ? 'bg-forest' : 'bg-border-strong'}`}
       >
-        <span className={`block w-4 h-4 mx-1 rounded-full bg-white transition-transform ${value ? 'translate-x-4' : ''}`} />
+        <span className={`absolute top-1 left-1 w-4 h-4 rounded-full bg-white shadow-sm transition-transform duration-250
+          ${value ? 'translate-x-5' : ''}`}
+        />
       </button>
     </div>
   );

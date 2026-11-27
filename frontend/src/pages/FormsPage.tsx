@@ -5,7 +5,7 @@ import { VoiceStatus } from '../components/VoiceStatus';
 import { ConversationHistory } from '../components/ConversationHistory';
 import { useVoiceSession } from '../hooks/useVoiceSession';
 import { api } from '../services/api';
-import { FileText, Download } from 'lucide-react';
+import { FileText, Download, Check } from 'lucide-react';
 
 interface FormField {
   id: string;
@@ -29,76 +29,107 @@ export function FormsPage() {
   }, []);
 
   const fields = (template?.fields as FormField[]) || [];
+  const filledCount = Object.keys(formData).length;
+  const requiredCount = fields.filter(f => f.required).length;
+  const progress = requiredCount > 0 ? (filledCount / requiredCount) * 100 : 0;
 
   return (
-    <div className="max-w-lg mx-auto px-4 py-6 space-y-6">
-      <div className="flex items-center justify-between">
-        <h2 className="text-xl font-bold text-swayam-700">
-          Forms <span className="text-sm text-swayam-400">फॉर्म</span>
-        </h2>
+    <div className="max-w-2xl mx-auto px-gutter py-8 space-y-6">
+      <div>
+        <h1 className="font-editorial text-title text-forest">Forms</h1>
+        <p className="text-support text-ink-tertiary mt-0.5">फॉर्म · Government form assistance</p>
       </div>
 
       {template && (
-        <div className="bg-white rounded-xl border border-gray-100 p-4">
-          <div className="flex items-center gap-2 mb-4">
-            <FileText className="w-5 h-5 text-swayam-500" />
-            <div>
-              <h3 className="font-medium text-sm">{template.name as string}</h3>
-              <p className="text-xs text-gray-400">{template.name_hi as string} · Demo template</p>
+        <div className="bg-surface rounded-xl border border-border-subtle overflow-hidden">
+          {/* Form header */}
+          <div className="px-5 py-4 border-b border-border-subtle">
+            <div className="flex items-center gap-3">
+              <div className="w-9 h-9 rounded-lg bg-sage-50 flex items-center justify-center">
+                <FileText className="w-[18px] h-[18px] text-forest" strokeWidth={1.75} />
+              </div>
+              <div className="flex-1">
+                <h2 className="text-[0.9375rem] font-medium text-ink">{template.name as string}</h2>
+                <p className="text-[0.75rem] text-ink-tertiary">{template.name_hi as string} · Demo template</p>
+              </div>
+            </div>
+
+            {/* Progress bar */}
+            <div className="mt-3 flex items-center gap-3">
+              <div className="flex-1 h-1 bg-border rounded-full overflow-hidden">
+                <div
+                  className="h-full bg-forest rounded-full transition-all duration-500"
+                  style={{ width: `${progress}%` }}
+                />
+              </div>
+              <span className="text-[0.6875rem] text-ink-faint font-medium whitespace-nowrap">
+                {filledCount} of {requiredCount} fields
+              </span>
             </div>
           </div>
 
-          <div className="space-y-3">
-            {fields.map((field) => (
-              <div
-                key={field.id}
-                className={`flex items-center gap-3 p-3 rounded-lg border transition-colors ${
-                  currentField === field.id
-                    ? 'border-swayam-400 bg-swayam-50'
-                    : formData[field.id]
-                      ? 'border-green-200 bg-green-50'
-                      : 'border-gray-100'
-                }`}
-              >
-                <div className="flex-1">
-                  <label className="text-sm font-medium text-gray-700">
-                    {field.label_hi} ({field.label})
-                    {field.required && <span className="text-red-400 ml-1">*</span>}
-                  </label>
-                  {formData[field.id] ? (
-                    <p className="text-sm text-swayam-700 mt-0.5">{formData[field.id]}</p>
-                  ) : (
-                    <p className="text-xs text-gray-400 mt-0.5">Not filled</p>
-                  )}
+          {/* Form fields */}
+          <div className="divide-y divide-border-subtle">
+            {fields.map((field, idx) => {
+              const isFilled = !!formData[field.id];
+              const isCurrent = currentField === field.id;
+
+              return (
+                <div
+                  key={field.id}
+                  className={`px-5 py-3.5 flex items-center gap-3 transition-colors duration-250
+                    ${isCurrent ? 'bg-sage-50' : ''}`}
+                >
+                  <div className="flex-shrink-0">
+                    {isFilled ? (
+                      <div className="w-5 h-5 rounded-full bg-status-success flex items-center justify-center">
+                        <Check className="w-3 h-3 text-white" strokeWidth={3} />
+                      </div>
+                    ) : (
+                      <div className="w-5 h-5 rounded-full border-2 border-border flex items-center justify-center">
+                        <span className="text-[0.625rem] text-ink-faint font-medium">{idx + 1}</span>
+                      </div>
+                    )}
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-baseline gap-1.5">
+                      <span className="text-[0.875rem] font-medium text-ink">{field.label}</span>
+                      <span className="text-[0.75rem] text-ink-faint">{field.label_hi}</span>
+                      {field.required && <span className="text-terra text-[0.6875rem]">*</span>}
+                    </div>
+                    {isFilled && (
+                      <p className="text-[0.8125rem] text-forest mt-0.5">{formData[field.id]}</p>
+                    )}
+                  </div>
                 </div>
-                {formData[field.id] && (
-                  <span className="text-green-500 text-xs">✓</span>
-                )}
-              </div>
-            ))}
+              );
+            })}
           </div>
 
-          {Object.keys(formData).length === fields.filter(f => f.required).length && (
-            <button
-              className="w-full mt-4 flex items-center justify-center gap-2 bg-swayam-500 text-white py-3 rounded-xl font-medium hover:bg-swayam-600 transition-colors"
-              onClick={() => {
-                speak('Form save ho gaya hai.');
-              }}
-            >
-              <Download className="w-4 h-4" />
-              Save Form
-            </button>
+          {/* Save button */}
+          {filledCount >= requiredCount && requiredCount > 0 && (
+            <div className="px-5 py-4 border-t border-border-subtle">
+              <button
+                className="w-full flex items-center justify-center gap-2 bg-forest text-white py-3 rounded-lg
+                  font-medium text-[0.875rem] hover:bg-forest-hover transition-colors duration-250"
+                onClick={() => speak('Form save ho gaya hai.')}
+              >
+                <Download className="w-4 h-4" strokeWidth={2} />
+                Save completed form
+              </button>
+            </div>
           )}
         </div>
       )}
 
-      <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 space-y-4">
-        <p className="text-center text-sm text-gray-500">
-          Boliye: "Pension ka form bharna hai"
+      {/* Voice interaction */}
+      <div className="bg-surface rounded-xl border border-border-subtle p-6 space-y-4">
+        <p className="text-support text-ink-tertiary text-center">
+          Say "Pension ka form bharna hai" to start filling
         </p>
         <Waveform />
-        <div className="flex justify-center">
-          <MicButton onClick={toggleListening} />
+        <div className="flex justify-center py-1">
+          <MicButton onClick={toggleListening} size="compact" />
         </div>
         <VoiceStatus />
       </div>

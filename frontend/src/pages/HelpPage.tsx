@@ -1,95 +1,141 @@
-import { HelpCircle, Mic, MessageSquare, FileText, FileSearch, FlaskConical, Shield, Info } from 'lucide-react';
+import { useState } from 'react';
+import { Mic, MessageSquare, FileText, FileSearch, Shield, ChevronDown } from 'lucide-react';
+
+const COMMAND_GROUPS = [
+  {
+    icon: Mic,
+    title: 'General commands',
+    commands: [
+      { voice: '"Help" / "Madad"', action: 'Get help' },
+      { voice: '"Dobara bolo"', action: 'Repeat last response' },
+      { voice: '"Dheere bolo"', action: 'Speak slower' },
+      { voice: '"Cancel karo"', action: 'Cancel current action' },
+      { voice: '"Haan" / "Bhej do"', action: 'Confirm action' },
+      { voice: '"Maine bolna khatam kiya"', action: 'Signal end of speech' },
+    ],
+  },
+  {
+    icon: MessageSquare,
+    title: 'Messages',
+    commands: [
+      { voice: '"Mummy ko message bhejo ki…"', action: 'Send a message' },
+      { voice: '"Nahi, likho [new text]"', action: 'Correct message' },
+      { voice: '"Papa ko bhejo instead"', action: 'Change recipient' },
+    ],
+  },
+  {
+    icon: FileText,
+    title: 'Forms',
+    commands: [
+      { voice: '"Pension ka form bharna hai"', action: 'Start form' },
+      { voice: '"Umar 63 kar do"', action: 'Correct a field' },
+      { voice: '"Pichla answer badlo"', action: 'Go back' },
+    ],
+  },
+  {
+    icon: FileSearch,
+    title: 'Documents',
+    commands: [
+      { voice: '"Mera bill samjhao"', action: 'Explain bill' },
+      { voice: '"Kitne rupaye hain?"', action: 'Ask about amount' },
+      { voice: '"Due date kya hai?"', action: 'Ask about dates' },
+    ],
+  },
+];
 
 export function HelpPage() {
-  return (
-    <div className="max-w-lg mx-auto px-4 py-6 space-y-6">
-      <h2 className="text-xl font-bold text-swayam-700">
-        Help <span className="text-sm text-swayam-400">मदद</span>
-      </h2>
+  const [openGroup, setOpenGroup] = useState<number | null>(0);
 
-      <div className="bg-white rounded-xl border border-gray-100 p-4 space-y-3">
-        <h3 className="font-medium text-swayam-700 flex items-center gap-2">
-          <Info className="w-4 h-4" /> About Swayam
-        </h3>
-        <p className="text-sm text-gray-600">
+  return (
+    <div className="max-w-2xl mx-auto px-gutter py-8 space-y-6">
+      <div>
+        <h1 className="font-editorial text-title text-forest">Help</h1>
+        <p className="text-support text-ink-tertiary mt-0.5">मदद</p>
+      </div>
+
+      {/* About */}
+      <div className="bg-surface rounded-xl border border-border-subtle p-5 space-y-3">
+        <h2 className="text-heading text-ink font-editorial">About Swayam</h2>
+        <p className="text-body text-ink-secondary">
           Swayam (स्वयं) is an adaptive voice-first platform that helps people with motor
           disabilities and speech differences complete everyday digital tasks independently.
         </p>
-        <p className="text-sm text-gray-600">
+        <p className="text-body text-ink-secondary">
           Unlike conventional voice interfaces, Swayam adapts to your natural speaking pace
           and continues listening through natural pauses instead of cutting you off.
         </p>
       </div>
 
-      <div className="space-y-3">
-        <h3 className="font-medium text-sm text-gray-500">Voice Commands / बोलने के तरीके</h3>
-
-        <HelpCard icon={Mic} title="General" commands={[
-          { hi: '"Help" ya "Madad"', en: 'Get help' },
-          { hi: '"Dobara bolo"', en: 'Repeat last response' },
-          { hi: '"Dheere bolo"', en: 'Speak slower' },
-          { hi: '"Cancel karo"', en: 'Cancel current action' },
-          { hi: '"Haan" / "Bhej do"', en: 'Confirm action' },
-          { hi: '"Maine bolna khatam kiya"', en: 'Signal end of speech' },
-        ]} />
-
-        <HelpCard icon={MessageSquare} title="Messages" commands={[
-          { hi: '"Mummy ko message bhejo ki..."', en: 'Send a message' },
-          { hi: '"Nahi, likho [new message]"', en: 'Correct message' },
-          { hi: '"Papa ko bhejo instead"', en: 'Change recipient' },
-        ]} />
-
-        <HelpCard icon={FileText} title="Forms" commands={[
-          { hi: '"Pension ka form bharna hai"', en: 'Start form' },
-          { hi: '"Umar 63 kar do"', en: 'Correct a field' },
-          { hi: '"Pichla answer badlo"', en: 'Go back' },
-        ]} />
-
-        <HelpCard icon={FileSearch} title="Documents" commands={[
-          { hi: '"Mera bill samjhao"', en: 'Explain bill' },
-          { hi: '"Kitne rupaye hain?"', en: 'Ask about amount' },
-          { hi: '"Due date kya hai?"', en: 'Ask about dates' },
-        ]} />
+      {/* Voice commands */}
+      <div>
+        <h2 className="text-label text-ink-faint uppercase mb-3">Voice commands</h2>
+        <div className="space-y-2">
+          {COMMAND_GROUPS.map((group, idx) => (
+            <div key={idx} className="bg-surface rounded-xl border border-border-subtle overflow-hidden">
+              <button
+                onClick={() => setOpenGroup(openGroup === idx ? null : idx)}
+                className="w-full flex items-center gap-3 px-4 py-3.5 text-left hover:bg-sage-50/50 transition-colors"
+              >
+                <div className="w-7 h-7 rounded bg-sage-50 flex items-center justify-center flex-shrink-0">
+                  <group.icon className="w-3.5 h-3.5 text-forest" strokeWidth={2} />
+                </div>
+                <span className="flex-1 text-[0.875rem] font-medium text-ink">{group.title}</span>
+                <ChevronDown
+                  className={`w-4 h-4 text-ink-faint transition-transform duration-250 ${openGroup === idx ? 'rotate-180' : ''}`}
+                  strokeWidth={2}
+                />
+              </button>
+              {openGroup === idx && (
+                <div className="px-4 pb-3 animate-fade-in">
+                  <div className="border-t border-border-subtle pt-3 space-y-2">
+                    {group.commands.map((cmd, i) => (
+                      <div key={i} className="flex items-baseline justify-between gap-4">
+                        <span className="text-[0.8125rem] text-forest font-medium">{cmd.voice}</span>
+                        <span className="text-[0.75rem] text-ink-faint whitespace-nowrap">{cmd.action}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+          ))}
+        </div>
       </div>
 
-      <div className="bg-green-50 rounded-xl border border-green-100 p-4">
-        <h3 className="font-medium text-green-700 flex items-center gap-2">
-          <Shield className="w-4 h-4" /> Privacy
-        </h3>
-        <ul className="text-sm text-green-600 mt-2 space-y-1">
-          <li>• Audio is not stored by default</li>
-          <li>• All processing happens locally</li>
-          <li>• No API keys required for core features</li>
-          <li>• You can delete your profile anytime</li>
-          <li>• Documents are not uploaded externally</li>
+      {/* Privacy */}
+      <div className="bg-status-success-light/50 rounded-xl border border-sage-200 p-5">
+        <div className="flex items-center gap-2.5 mb-3">
+          <Shield className="w-4 h-4 text-status-success" strokeWidth={2} />
+          <h3 className="text-[0.875rem] font-medium text-status-success">Privacy and safety</h3>
+        </div>
+        <ul className="space-y-1.5 text-[0.8125rem] text-ink-secondary">
+          <li className="flex items-start gap-2">
+            <span className="text-status-success mt-1.5 text-[0.5rem]">●</span>
+            Audio is not stored by default
+          </li>
+          <li className="flex items-start gap-2">
+            <span className="text-status-success mt-1.5 text-[0.5rem]">●</span>
+            All processing happens locally
+          </li>
+          <li className="flex items-start gap-2">
+            <span className="text-status-success mt-1.5 text-[0.5rem]">●</span>
+            No API keys required for core features
+          </li>
+          <li className="flex items-start gap-2">
+            <span className="text-status-success mt-1.5 text-[0.5rem]">●</span>
+            Delete your profile anytime from Settings
+          </li>
+          <li className="flex items-start gap-2">
+            <span className="text-status-success mt-1.5 text-[0.5rem]">●</span>
+            Documents are never uploaded externally
+          </li>
         </ul>
       </div>
 
-      <div className="text-center text-xs text-gray-300 pb-4">
-        <p>Swayam (स्वयं) v0.1.0</p>
-        <p>Team Cygnus · Wispr Flow × Build for Bharat</p>
-      </div>
-    </div>
-  );
-}
-
-function HelpCard({ icon: Icon, title, commands }: {
-  icon: any;
-  title: string;
-  commands: { hi: string; en: string }[];
-}) {
-  return (
-    <div className="bg-white rounded-xl border border-gray-100 p-4">
-      <h4 className="font-medium text-sm text-gray-700 flex items-center gap-2 mb-2">
-        <Icon className="w-4 h-4 text-swayam-500" /> {title}
-      </h4>
-      <div className="space-y-1.5">
-        {commands.map((cmd, i) => (
-          <div key={i} className="flex justify-between text-xs">
-            <span className="text-swayam-700 font-medium">{cmd.hi}</span>
-            <span className="text-gray-400">{cmd.en}</span>
-          </div>
-        ))}
+      {/* Footer */}
+      <div className="text-center space-y-1 pb-4">
+        <p className="text-support text-ink-faint">Swayam (स्वयं) v0.1.0</p>
+        <p className="text-[0.6875rem] text-ink-faint">Team Cygnus · Wispr Flow × Build for Bharat</p>
       </div>
     </div>
   );

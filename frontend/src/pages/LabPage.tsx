@@ -1,7 +1,7 @@
 import { useState, useRef } from 'react';
 import { AudioCapture } from '../audio/capture';
 import { api } from '../services/api';
-import { FlaskConical, Mic, MicOff, Loader2, ChevronDown } from 'lucide-react';
+import { FlaskConical, Mic, MicOff, Loader2, Clock, Check, X, BarChart3 } from 'lucide-react';
 
 interface CompResult {
   audio_duration_ms: number;
@@ -47,150 +47,239 @@ export function LabPage() {
   };
 
   return (
-    <div className="max-w-lg mx-auto px-4 py-6 space-y-6">
-      <div className="flex items-center gap-2">
-        <FlaskConical className="w-5 h-5 text-swayam-500" />
-        <h2 className="text-xl font-bold text-swayam-700">
-          Speech Comparison Lab <span className="text-sm text-swayam-400">तुलना</span>
-        </h2>
+    <div className="max-w-2xl mx-auto px-gutter py-8 space-y-6">
+      <div>
+        <div className="flex items-center gap-2.5">
+          <FlaskConical className="w-5 h-5 text-forest" strokeWidth={1.75} />
+          <h1 className="font-editorial text-title text-forest">Speech Lab</h1>
+        </div>
+        <p className="text-support text-ink-tertiary mt-1 max-w-lg">
+          Record a voice command with a natural pause in the middle.
+          See how fixed-timeout cuts you off while adaptive listening waits.
+        </p>
       </div>
 
-      <div className="bg-white rounded-xl border border-gray-100 p-4 space-y-4">
-        <p className="text-sm text-gray-600">
-          Record a voice command and compare how fixed-timeout vs. adaptive endpointing handles it.
-          Try: "Mummy ko... <span className="text-amber-600">[4-second pause]</span> ...message bhejo ki main saat baje ghar aaunga."
-        </p>
-
-        <div className="flex items-center gap-4">
-          <div className="flex-1">
-            <label className="text-xs text-gray-500 block mb-1">Baseline Silence Threshold</label>
-            <div className="flex items-center gap-2">
-              {[1000, 2000, 4000].map((ms) => (
-                <button
-                  key={ms}
-                  onClick={() => setBaselineMs(ms)}
-                  className={`text-xs px-3 py-1.5 rounded-lg transition-colors ${
-                    baselineMs === ms
-                      ? 'bg-swayam-500 text-white'
-                      : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+      {/* Recording controls */}
+      <div className="bg-surface rounded-xl border border-border-subtle p-5 space-y-5">
+        <div>
+          <p className="text-label text-ink-faint uppercase mb-2">Baseline silence threshold</p>
+          <div className="flex gap-2">
+            {[1000, 2000, 4000].map((ms) => (
+              <button
+                key={ms}
+                onClick={() => setBaselineMs(ms)}
+                className={`text-support font-medium px-4 py-2 rounded-lg transition-all duration-250
+                  ${baselineMs === ms
+                    ? 'bg-forest text-white'
+                    : 'bg-sage-50 text-ink-secondary hover:bg-sage-100'
                   }`}
-                >
-                  {ms / 1000}s
-                </button>
-              ))}
-            </div>
+              >
+                {ms / 1000}s
+              </button>
+            ))}
           </div>
         </div>
 
-        <div className="flex justify-center">
+        <div className="flex flex-col items-center gap-3 py-2">
           <button
             onClick={recording ? stopAndCompare : startRecording}
             disabled={processing}
-            className={`w-16 h-16 rounded-full flex items-center justify-center transition-all ${
-              processing
-                ? 'bg-gray-300 cursor-wait'
+            className={`w-16 h-16 rounded-full flex items-center justify-center transition-all duration-250
+              ${processing
+                ? 'bg-sage-200 cursor-wait'
                 : recording
-                  ? 'bg-red-500 hover:bg-red-600 text-white animate-pulse'
-                  : 'bg-swayam-500 hover:bg-swayam-600 text-white'
-            }`}
+                  ? 'bg-status-error text-white shadow-mic-active'
+                  : 'bg-forest hover:bg-forest-hover text-white shadow-mic'
+              }`}
             aria-label={recording ? 'Stop recording and compare' : 'Start recording'}
           >
             {processing ? (
-              <Loader2 className="w-6 h-6 animate-spin" />
+              <Loader2 className="w-6 h-6 animate-spin" strokeWidth={2} />
             ) : recording ? (
-              <MicOff className="w-6 h-6" />
+              <MicOff className="w-6 h-6" strokeWidth={2} />
             ) : (
-              <Mic className="w-6 h-6" />
+              <Mic className="w-6 h-6" strokeWidth={2} />
             )}
           </button>
+
+          <p className={`text-support transition-colors ${recording ? 'text-status-error' : 'text-ink-tertiary'}`}>
+            {processing
+              ? 'Comparing both modes…'
+              : recording
+                ? 'Recording — tap to stop and compare'
+                : 'Tap to start recording'
+            }
+          </p>
         </div>
 
-        {recording && (
-          <p className="text-center text-sm text-red-500 animate-pulse">
-            Recording... Click to stop and compare
+        <div className="bg-sage-50 rounded-lg px-4 py-3">
+          <p className="text-[0.8125rem] text-ink-secondary">
+            Try saying: "Mummy ko… <span className="text-terra font-medium">[pause 4 seconds]</span> …message bhejo ki main saat baje ghar aaunga"
           </p>
-        )}
+        </div>
       </div>
 
+      {/* Results */}
       {result && (
-        <div className="space-y-4">
-          <div className="grid grid-cols-2 gap-4">
-            <div className="bg-red-50 rounded-xl p-4 border border-red-100">
-              <h4 className="text-sm font-bold text-red-700 mb-2">
-                Mode A: Fixed ({baselineMs / 1000}s)
-              </h4>
-              <div className="space-y-2 text-xs">
-                <div>
-                  <span className="text-red-400">Endpoint at:</span>
-                  <span className="ml-1 font-mono font-bold text-red-700">
-                    {(result.baseline_endpoint_ms / 1000).toFixed(1)}s
-                  </span>
+        <div className="space-y-4 animate-slide-up">
+          {/* Timeline bar */}
+          <div className="bg-surface rounded-xl border border-border-subtle p-5">
+            <div className="flex items-center gap-2 mb-4">
+              <BarChart3 className="w-4 h-4 text-forest" strokeWidth={2} />
+              <h3 className="text-[0.875rem] font-medium text-ink">Timeline</h3>
+            </div>
+            <div className="space-y-3">
+              {/* Audio duration bar */}
+              <div className="relative h-6 bg-sage-50 rounded overflow-hidden">
+                <div className="absolute inset-0 flex items-center px-2">
+                  <span className="text-[0.625rem] text-ink-faint font-medium">Full audio: {(result.audio_duration_ms / 1000).toFixed(1)}s</span>
                 </div>
-                <div>
-                  <span className="text-red-400">Transcript:</span>
-                  <p className="mt-0.5 text-red-800 bg-red-100 rounded p-2 font-medium">
-                    {result.baseline_transcript || '(empty)'}
-                  </p>
-                </div>
-                <div className="flex items-center gap-1">
-                  <span className="text-red-400">Complete:</span>
-                  <span className={result.baseline_complete ? 'text-green-600' : 'text-red-600'}>
-                    {result.baseline_complete ? '✓ Yes' : '✗ No'}
+              </div>
+              {/* Baseline endpoint */}
+              <div className="relative h-6 rounded overflow-hidden" style={{ backgroundColor: 'rgba(193, 64, 61, 0.08)' }}>
+                <div
+                  className="h-full rounded"
+                  style={{
+                    width: `${(result.baseline_endpoint_ms / result.audio_duration_ms) * 100}%`,
+                    backgroundColor: 'rgba(193, 64, 61, 0.2)',
+                  }}
+                />
+                <div className="absolute inset-0 flex items-center px-2">
+                  <span className="text-[0.625rem] text-status-error font-medium">
+                    Fixed: stopped at {(result.baseline_endpoint_ms / 1000).toFixed(1)}s
                   </span>
                 </div>
               </div>
-            </div>
-
-            <div className="bg-green-50 rounded-xl p-4 border border-green-100">
-              <h4 className="text-sm font-bold text-green-700 mb-2">
-                Mode B: Adaptive
-              </h4>
-              <div className="space-y-2 text-xs">
-                <div>
-                  <span className="text-green-400">Endpoint at:</span>
-                  <span className="ml-1 font-mono font-bold text-green-700">
-                    {(result.adaptive_endpoint_ms / 1000).toFixed(1)}s
-                  </span>
-                </div>
-                <div>
-                  <span className="text-green-400">Transcript:</span>
-                  <p className="mt-0.5 text-green-800 bg-green-100 rounded p-2 font-medium">
-                    {result.adaptive_transcript || '(empty)'}
-                  </p>
-                </div>
-                <div className="flex items-center gap-1">
-                  <span className="text-green-400">Complete:</span>
-                  <span className={result.adaptive_complete ? 'text-green-600' : 'text-red-600'}>
-                    {result.adaptive_complete ? '✓ Yes' : '✗ No'}
+              {/* Adaptive endpoint */}
+              <div className="relative h-6 rounded overflow-hidden" style={{ backgroundColor: 'rgba(45, 122, 79, 0.08)' }}>
+                <div
+                  className="h-full rounded"
+                  style={{
+                    width: `${(result.adaptive_endpoint_ms / result.audio_duration_ms) * 100}%`,
+                    backgroundColor: 'rgba(45, 122, 79, 0.2)',
+                  }}
+                />
+                <div className="absolute inset-0 flex items-center px-2">
+                  <span className="text-[0.625rem] text-status-success font-medium">
+                    Adaptive: listened until {(result.adaptive_endpoint_ms / 1000).toFixed(1)}s
                   </span>
                 </div>
               </div>
             </div>
           </div>
 
-          <div className="bg-white rounded-xl border border-gray-100 p-4 text-xs space-y-2">
-            <h4 className="font-medium text-sm text-gray-700">Comparison Summary</h4>
-            <div className="grid grid-cols-2 gap-x-4 gap-y-1">
-              <span className="text-gray-400">Audio Duration</span>
-              <span className="font-mono">{(result.audio_duration_ms / 1000).toFixed(1)}s</span>
-              <span className="text-gray-400">Baseline Captured</span>
-              <span className="font-mono">{(result.baseline_endpoint_ms / 1000).toFixed(1)}s</span>
-              <span className="text-gray-400">Adaptive Captured</span>
-              <span className="font-mono">{(result.adaptive_endpoint_ms / 1000).toFixed(1)}s</span>
-              <span className="text-gray-400">Extra Listening</span>
-              <span className="font-mono text-swayam-600">
-                +{((result.adaptive_endpoint_ms - result.baseline_endpoint_ms) / 1000).toFixed(1)}s
-              </span>
-              <span className="text-gray-400">Processing Time</span>
-              <span className="font-mono">{(result.processing_latency_ms / 1000).toFixed(1)}s</span>
+          {/* Side by side comparison */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            {/* Fixed mode */}
+            <div className="bg-surface rounded-xl border border-border-subtle overflow-hidden">
+              <div className="px-4 py-3 border-b border-border-subtle" style={{ backgroundColor: 'rgba(193, 64, 61, 0.05)' }}>
+                <div className="flex items-center gap-2">
+                  <div className="w-2 h-2 rounded-full bg-status-error" />
+                  <h4 className="text-support font-medium text-ink">Fixed ({baselineMs / 1000}s threshold)</h4>
+                </div>
+              </div>
+              <div className="p-4 space-y-3">
+                <div>
+                  <p className="text-[0.6875rem] text-ink-faint mb-1">Captured audio</p>
+                  <p className="text-[1.125rem] font-semibold text-ink font-mono">{(result.baseline_endpoint_ms / 1000).toFixed(1)}s</p>
+                </div>
+                <div>
+                  <p className="text-[0.6875rem] text-ink-faint mb-1">Transcript</p>
+                  <p className="text-[0.8125rem] text-ink bg-sage-50 rounded-md px-3 py-2">
+                    {result.baseline_transcript || <span className="text-ink-faint italic">Empty</span>}
+                  </p>
+                </div>
+                <div className="flex items-center gap-1.5">
+                  <p className="text-[0.6875rem] text-ink-faint">Complete utterance:</p>
+                  {result.baseline_complete ? (
+                    <span className="flex items-center gap-1 text-[0.6875rem] text-status-success font-medium">
+                      <Check className="w-3 h-3" strokeWidth={3} /> Yes
+                    </span>
+                  ) : (
+                    <span className="flex items-center gap-1 text-[0.6875rem] text-status-error font-medium">
+                      <X className="w-3 h-3" strokeWidth={3} /> No
+                    </span>
+                  )}
+                </div>
+              </div>
+            </div>
+
+            {/* Adaptive mode */}
+            <div className="bg-surface rounded-xl border border-border-subtle overflow-hidden">
+              <div className="px-4 py-3 border-b border-border-subtle" style={{ backgroundColor: 'rgba(45, 122, 79, 0.05)' }}>
+                <div className="flex items-center gap-2">
+                  <div className="w-2 h-2 rounded-full bg-status-success" />
+                  <h4 className="text-support font-medium text-ink">Adaptive (profile-based)</h4>
+                </div>
+              </div>
+              <div className="p-4 space-y-3">
+                <div>
+                  <p className="text-[0.6875rem] text-ink-faint mb-1">Captured audio</p>
+                  <p className="text-[1.125rem] font-semibold text-ink font-mono">{(result.adaptive_endpoint_ms / 1000).toFixed(1)}s</p>
+                </div>
+                <div>
+                  <p className="text-[0.6875rem] text-ink-faint mb-1">Transcript</p>
+                  <p className="text-[0.8125rem] text-ink bg-sage-50 rounded-md px-3 py-2">
+                    {result.adaptive_transcript || <span className="text-ink-faint italic">Empty</span>}
+                  </p>
+                </div>
+                <div className="flex items-center gap-1.5">
+                  <p className="text-[0.6875rem] text-ink-faint">Complete utterance:</p>
+                  {result.adaptive_complete ? (
+                    <span className="flex items-center gap-1 text-[0.6875rem] text-status-success font-medium">
+                      <Check className="w-3 h-3" strokeWidth={3} /> Yes
+                    </span>
+                  ) : (
+                    <span className="flex items-center gap-1 text-[0.6875rem] text-status-error font-medium">
+                      <X className="w-3 h-3" strokeWidth={3} /> No
+                    </span>
+                  )}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Summary row */}
+          <div className="bg-surface rounded-xl border border-border-subtle p-4">
+            <div className="grid grid-cols-3 gap-4 text-center">
+              <div>
+                <p className="text-[0.6875rem] text-ink-faint">Extra listening</p>
+                <p className="text-[1rem] font-semibold text-status-success font-mono">
+                  +{((result.adaptive_endpoint_ms - result.baseline_endpoint_ms) / 1000).toFixed(1)}s
+                </p>
+              </div>
+              <div>
+                <p className="text-[0.6875rem] text-ink-faint">Audio duration</p>
+                <p className="text-[1rem] font-semibold text-ink font-mono">
+                  {(result.audio_duration_ms / 1000).toFixed(1)}s
+                </p>
+              </div>
+              <div>
+                <p className="text-[0.6875rem] text-ink-faint">Processing time</p>
+                <p className="text-[1rem] font-semibold text-ink font-mono">
+                  {(result.processing_latency_ms / 1000).toFixed(1)}s
+                </p>
+              </div>
             </div>
 
             {!result.baseline_complete && result.adaptive_complete && (
-              <div className="mt-2 p-2 bg-green-50 rounded-lg text-green-700 text-xs">
-                Adaptive mode captured the complete utterance while fixed mode missed it.
+              <div className="mt-3 p-3 bg-status-success-light rounded-lg text-[0.8125rem] text-status-success">
+                Adaptive listening captured the complete utterance. Fixed-timeout missed the second part because it cut off during the natural pause.
               </div>
             )}
           </div>
+        </div>
+      )}
+
+      {/* Empty state */}
+      {!result && !recording && !processing && (
+        <div className="bg-surface rounded-xl border border-border-subtle p-6 text-center space-y-2">
+          <FlaskConical className="w-8 h-8 text-ink-faint mx-auto" strokeWidth={1.5} />
+          <p className="text-body text-ink-secondary">No comparison yet</p>
+          <p className="text-support text-ink-tertiary max-w-sm mx-auto">
+            Record a voice command with a natural pause. The lab will show how both
+            listening modes process the same audio.
+          </p>
         </div>
       )}
     </div>
