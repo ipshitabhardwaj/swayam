@@ -1,0 +1,70 @@
+{
+  "id": "pension",
+  "name": "Pension Application",
+  "name_hi": "पेंशन आवेदन",
+  "description": "Sample pension application form (demonstration template, not an official government application)",
+  "fields": [
+    {
+      "id": "full_name",
+      "label": "Full Name",
+      "label_hi": "पूरा नाम",
+      "prompt_hi": "Aapka poora naam kya hai?",
+      "prompt_en": "What is your full name?",
+      "type": "text",
+      "required": true,
+      "order": 1
+    },
+    {
+      "id": "age",
+      "label": "Age",
+      "label_hi": "उम्र",
+      "prompt_hi": "Aapki umar kya hai?",
+      "prompt_en": "What is your age?",
+      "type": "number",
+      "required": true,
+      "min": 18,
+      "max": 120,
+      "order": 2
+    },
+    {
+      "id": "address",
+      "label": "Address",
+      "label_hi": "पता",
+      "prompt_hi": "Aapka pata kya hai?",
+      "prompt_en": "What is your address?",
+      "type": "text",
+      "required": true,
+      "order": 3
+    },
+    {
+      "id": "district",
+      "label": "District",
+      "label_hi": "जिला",
+      "prompt_hi": "Aapka zila kya hai?",
+      "prompt_en": "What is your district?",
+      "type": "text",
+      "required": true,
+      "order": 4
+    },
+    {
+      "id": "state",
+      "label": "State",
+      "label_hi": "राज्य",
+      "prompt_hi": "Aapka rajya kya hai?",
+      "prompt_en": "What is your state?",
+      "type": "text",
+      "required": true,
+      "order": 5
+    },
+    {
+      "id": "contact_number",
+      "label": "Contact Number",
+      "label_hi": "संपर्क नंबर",
+      "prompt_hi": "Aapka phone number kya hai? Yeh optional hai.",
+      "prompt_en": "What is your contact number? This is optional.",
+      "type": "phone",
+      "required": false,
+      "order": 6
+    }
+  ]
+}

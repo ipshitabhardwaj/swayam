@@ -1,0 +1,44 @@
+[
+  {
+    "id": "mummy",
+    "name": "Mummy",
+    "aliases": ["mummy", "mom", "mother", "maa", "ma", "माँ", "मम्मी"],
+    "relation": "Mother",
+    "language": "hi-en"
+  },
+  {
+    "id": "papa",
+    "name": "Papa",
+    "aliases": ["papa", "dad", "father", "pitaji", "पापा", "पिताजी"],
+    "relation": "Father",
+    "language": "hi-en"
+  },
+  {
+    "id": "bhai",
+    "name": "Bhai",
+    "aliases": ["bhai", "brother", "bhaiya", "भाई", "भैया"],
+    "relation": "Brother",
+    "language": "hi-en"
+  },
+  {
+    "id": "behen",
+    "name": "Behen",
+    "aliases": ["behen", "sister", "didi", "बहन", "दीदी"],
+    "relation": "Sister",
+    "language": "hi-en"
+  },
+  {
+    "id": "dost",
+    "name": "Dost",
+    "aliases": ["dost", "friend", "yaar", "दोस्त", "यार"],
+    "relation": "Friend",
+    "language": "hi-en"
+  },
+  {
+    "id": "teacher",
+    "name": "Teacher",
+    "aliases": ["teacher", "sir", "maam", "madam", "guruji", "टीचर", "सर", "मैम"],
+    "relation": "Teacher",
+    "language": "hi-en"
+  }
+]
