@@ -2,163 +2,250 @@
 
 **Technology that listens at your pace.**
 
-*Your voice. Your way. Your independence.*
+Swayam is an adaptive voice-first accessibility platform that helps people with motor disabilities and speech differences complete everyday digital tasks — independently, through voice.
 
-Swayam is an adaptive voice-first digital accessibility platform that enables people with motor disabilities and speech differences to independently complete everyday digital tasks.
+> *Your voice. Your way. Your independence.*
 
-## The Problem
+---
 
-People with limited hand mobility, cerebral palsy, paralysis, stuttering, and dysarthria often cannot use conventional touchscreen and keyboard interfaces. Voice technology should help — but most voice interfaces expect fluent speech, short pauses, and standard pronunciation. This creates an **accessibility paradox**: the people who need voice interfaces most are excluded by their design.
+## Why Swayam exists
 
-## The Solution
+Most voice interfaces expect fluent, predictable speech and cut users off after 1–2 seconds of silence. People with cerebral palsy, paralysis, stuttering, or dysarthria — the very people who need voice interfaces most — are excluded by this design.
 
-Swayam adapts to the user instead of expecting the user to adapt:
+Swayam adapts to the user instead of the other way around.
 
-- **Adaptive Endpointing**: Continues listening through natural pauses instead of cutting users off after 1-2 seconds of silence
-- **Personalised Thresholds**: Learns each user's speaking pace and adjusts silence detection accordingly
-- **Multilingual Support**: Hindi, English, and Hinglish (code-switching) with regional accent tolerance
-- **Conversational Intelligence**: Understands corrections, preserves context, and never executes without confirmation
-- **Voice-First Design**: Complete tasks from start to finish using only speech
+---
 
-## Features
+## How to run
 
-### Core Workflow: Messaging
-Complete voice-driven messaging with contact selection, message composition, corrections, and confirmation — all through speech.
+### Prerequisites
 
-### Government Form Assistance
-Voice-guided form filling for sample government service applications (pension, etc.)
+- **Python 3.10+** — [python.org/downloads](https://www.python.org/downloads/)
+- **Node.js 18+** — [nodejs.org](https://nodejs.org/)
+- **Git** — [git-scm.com](https://git-scm.com/)
+- A **microphone** (for voice features)
+- **Google Chrome** recommended (best speech synthesis support)
 
-### Document Understanding
-Upload and query documents (electricity bills, etc.) through voice commands.
+### Option 1: Local development
 
-### Speech Comparison Lab
-Side-by-side comparison of fixed-timeout vs. adaptive endpointing with real audio.
+You need **two terminals** — one for the backend, one for the frontend.
 
-### Communication Profile
-Personalisable settings for pause tolerance, response speed, language preference, and accessibility options.
+**Terminal 1 — Backend:**
 
-## Quick Start
-
-### Docker (Recommended)
-
-```bash
-git clone <repository>
-cd swayam
-docker compose up --build
+```powershell
+cd backend
 ```
 
-Then open http://localhost:3000
-
-### Local Development
-
-**Backend:**
-```bash
-cd backend
+```powershell
 python -m venv .venv
-.venv/Scripts/activate  # Windows
+```
+
+```powershell
+.venv\Scripts\activate
+```
+
+```powershell
 pip install -r requirements.txt
+```
+
+```powershell
 uvicorn app.main:app --reload --port 8000
 ```
 
-**Frontend:**
-```bash
+The backend starts at `http://localhost:8000`. On first run, the Whisper model (~500 MB) downloads automatically.
+
+**Terminal 2 — Frontend:**
+
+```powershell
 cd frontend
+```
+
+```powershell
 npm install
+```
+
+```powershell
 npm run dev
 ```
 
-Then open http://localhost:5173
+The frontend starts at `http://localhost:5173`. Open this URL in Chrome.
 
-### No API Keys Required
+### Option 2: Docker
 
-The default experience uses local speech processing:
-- **ASR**: faster-whisper (small model, ~500MB download on first run)
-- **VAD**: Silero VAD
-- **Device**: CPU (GPU optional)
-
-## Architecture
-
-```
-┌──────────────────────────────────────┐
-│          Frontend (React/TS)          │
-│  Audio Capture → WAV → API           │
-│  Speech Synthesis ← Responses        │
-│  Adaptive UI ← Profile Settings      │
-└──────────────┬───────────────────────┘
-               │ HTTP/REST
-┌──────────────▼───────────────────────┐
-│          Backend (FastAPI)            │
-│  ┌─────────────────────────────┐     │
-│  │ Speech Pipeline             │     │
-│  │  Silero VAD → Endpointing   │     │
-│  │  faster-whisper → Transcript│     │
-│  └──────────────┬──────────────┘     │
-│  ┌──────────────▼──────────────┐     │
-│  │ Conversation Engine         │     │
-│  │  Intent → Action → Confirm  │     │
-│  │  Context Preservation       │     │
-│  └──────────────┬──────────────┘     │
-│  ┌──────────────▼──────────────┐     │
-│  │ Action Executor             │     │
-│  │  Validated, Idempotent      │     │
-│  └─────────────────────────────┘     │
-└──────────────────────────────────────┘
+```powershell
+docker compose up --build
 ```
 
-## Voice Commands
+Then open `http://localhost:3000`.
 
-| Command | Action |
-|---------|--------|
-| "Mummy ko message bhejo ki..." | Send a message |
-| "Nahi, likho [new text]" | Correct message |
-| "Papa ko bhejo instead" | Change recipient |
-| "Pension ka form bharna hai" | Start form |
-| "Mera bill samjhao" | Explain document |
-| "Cancel karo" | Cancel action |
-| "Haan, bhej do" | Confirm action |
-| "Dobara bolo" | Repeat response |
-| "Help" / "Madad" | Get help |
+### No API keys required
 
-## Adaptive Endpointing
+Everything runs locally out of the box:
 
-The core technical innovation. Instead of a fixed 1-2 second silence threshold:
+| Component | Technology | Notes |
+|-----------|-----------|-------|
+| Speech-to-text | faster-whisper | Local, ~500 MB model download on first run |
+| Voice detection | Silero VAD | Local, included in dependencies |
+| Text-to-speech | Browser Speech Synthesis | Built into Chrome/Edge |
+| Database | SQLite | File-based, no setup needed |
 
-1. **Default**: 4-second silence allowance (configurable 2-8s)
-2. **Calibration**: Analyses user's natural pauses to set personalised thresholds
-3. **Adaptation**: Adjusts in real-time based on observed pause patterns
-4. **Context-Aware**: Extends listening when utterance appears incomplete
+Optional API keys (Sarvam AI, OpenAI, Anthropic) can be added in `.env` for enhanced features but are not required.
 
-## Tech Stack
+---
 
-- **Frontend**: React, TypeScript, Vite, Tailwind CSS, Web Audio API
-- **Backend**: Python, FastAPI, SQLite
-- **ASR**: faster-whisper (local, no API key)
-- **VAD**: Silero VAD
-- **TTS**: Browser Speech Synthesis (Hindi/English)
+## What it does
 
-## Testing
+### Adaptive endpointing (core innovation)
 
-```bash
+Instead of a fixed 1–2 second silence timeout that cuts users off mid-thought:
+
+- **Default threshold**: 4 seconds of silence before Swayam assumes you're done (configurable 2–8s)
+- **Calibration**: Analyses your natural pauses to set a personalised threshold
+- **Real-time adaptation**: Adjusts based on observed pause patterns during conversation
+- **Reassuring feedback**: Shows "Take your time — still listening" during pauses instead of timing out
+
+### Voice messaging
+
+Send messages to contacts through voice. Full flow:
+1. Say who and what — *"Mummy ko message bhejo ki main ghar aa raha hoon"*
+2. Review the preview
+3. Correct if needed — *"Nahi, likho main saat baje aaunga"*
+4. Confirm — *"Haan, bhej do"*
+
+Messages go to a local demo inbox (not real WhatsApp/SMS).
+
+### Government form assistance
+
+Fill sample government forms by voice. Swayam asks each field one at a time, confirms your answers, and lets you correct any field conversationally.
+
+Includes a sample pension form template as a demonstration.
+
+### Document understanding
+
+Ask questions about documents in natural language. A sample electricity bill is included:
+- *"Mera bill kitna hai?"* → ₹850
+- *"Due date kya hai?"* → 25 Nov 2026
+- *"Kitni units use hui hain?"* → 245 kWh
+
+### Speech Comparison Lab
+
+Record a voice command with a natural pause and see side-by-side how fixed-timeout endpointing cuts you off while adaptive endpointing waits for you to finish.
+
+---
+
+## Voice commands
+
+| Say this | What happens |
+|----------|-------------|
+| *"Mummy ko message bhejo ki…"* | Start composing a message |
+| *"Nahi, likho [new text]"* | Correct the message content |
+| *"Papa ko bhejo instead"* | Change the recipient |
+| *"Pension ka form bharna hai"* | Start filling a form |
+| *"Mera bill samjhao"* | Query a document |
+| *"Haan"* / *"Bhej do"* | Confirm the current action |
+| *"Cancel karo"* | Cancel the current action |
+| *"Dobara bolo"* | Repeat the last response |
+| *"Help"* / *"Madad"* | Get help |
+
+Hindi, English, and Hinglish (mixed) are all supported.
+
+---
+
+## Project structure
+
+```
+swayam/
+├── backend/
+│   ├── app/
+│   │   ├── api/routes.py          # REST endpoints
+│   │   ├── speech/asr.py          # Speech-to-text (faster-whisper)
+│   │   ├── speech/vad.py          # Voice activity detection (Silero)
+│   │   ├── endpointing/engine.py  # Adaptive vs fixed endpointing
+│   │   ├── intent/extractor.py    # Hindi/English intent extraction
+│   │   ├── conversation/engine.py # State machine (11 states)
+│   │   ├── actions/executor.py    # Idempotent action execution
+│   │   ├── documents/processor.py # Document querying
+│   │   └── profiles/manager.py    # User profile persistence
+│   ├── tests/                     # 48 tests
+│   └── requirements.txt
+├── frontend/
+│   ├── src/
+│   │   ├── audio/capture.ts       # Web Audio API microphone capture
+│   │   ├── audio/speech.ts        # Browser speech synthesis
+│   │   ├── hooks/useVoiceSession.ts  # Voice interaction orchestration
+│   │   ├── stores/                # Zustand state management
+│   │   ├── components/            # Reusable UI components
+│   │   └── pages/                 # 7 application pages
+│   └── package.json
+├── fixtures/                      # Sample contacts, form templates
+├── docs/                          # Architecture, API, demo script
+├── docker-compose.yml
+└── README.md
+```
+
+---
+
+## Running tests
+
+```powershell
 cd backend
-pytest tests/ -v
 ```
 
-## Known Limitations
+```powershell
+python -m pytest tests/ -v
+```
 
-- ASR model requires ~500MB download on first run
-- Browser Speech Synthesis quality varies by platform
-- Intent extraction uses pattern matching (no LLM required, but limited to supported patterns)
-- Demo messaging is local only (not connected to WhatsApp/SMS)
-- Form templates are demonstration samples, not official government forms
-- Best tested on Chrome with microphone access
+Expected: 48 tests passing (38 unit + 10 API integration).
+
+To verify the frontend builds cleanly:
+
+```powershell
+cd frontend
+```
+
+```powershell
+npm run build
+```
+
+---
+
+## Tech stack
+
+| Layer | Technology |
+|-------|-----------|
+| Frontend | React 18, TypeScript, Vite, Tailwind CSS |
+| State management | Zustand |
+| Audio capture | Web Audio API (16 kHz, mono) |
+| Text-to-speech | Browser Speech Synthesis |
+| Backend | Python, FastAPI |
+| Speech-to-text | faster-whisper (runs on CPU) |
+| Voice detection | Silero VAD |
+| Database | SQLite (async via aiosqlite) |
+| Containerisation | Docker Compose |
+
+---
 
 ## Privacy
 
-- No audio stored by default
-- All processing happens locally
-- No API keys required
-- Profile data deletable at any time
-- Documents not uploaded externally
+- Audio is processed in memory and discarded — not stored by default
+- All speech processing runs locally on your machine
+- No data is sent to external services
+- Communication profile can be deleted at any time from Settings
+- Documents are never uploaded externally
+- Messages go to a local demo inbox only
+
+---
+
+## Limitations
+
+- Whisper model downloads ~500 MB on first run (cached afterwards)
+- Browser speech synthesis quality varies across browsers and operating systems
+- Intent extraction uses pattern matching — supports common Hindi/English/Hinglish patterns but not arbitrary commands
+- Messaging is local demo only — not connected to WhatsApp, SMS, or any external service
+- Form templates are demonstration samples, not official government applications
+- Microphone access requires HTTPS or localhost
+
+---
 
 ## Team
 
