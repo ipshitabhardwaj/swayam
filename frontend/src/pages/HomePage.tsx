@@ -1,8 +1,6 @@
 import { MicButton } from '../components/MicButton';
 import { Waveform } from '../components/Waveform';
 import { VoiceStatus } from '../components/VoiceStatus';
-import { ConversationHistory } from '../components/ConversationHistory';
-import { ActionPreview } from '../components/ActionPreview';
 import { useVoiceSession } from '../hooks/useVoiceSession';
 import { useVoiceStore } from '../stores/voiceStore';
 import { MessageSquare, FileText, FileSearch, FlaskConical, ArrowRight } from 'lucide-react';
@@ -48,32 +46,25 @@ export function HomePage() {
   return (
     <div className="max-w-2xl mx-auto px-gutter py-8 lg:py-12 space-y-10">
       {/* Editorial greeting */}
-      {isIdle && (
-        <div className="space-y-3 animate-fade-in">
-          <p className="text-support text-ink-tertiary">Namaste · नमस्ते</p>
-          <h1 className="font-editorial text-display text-forest leading-[1.1]">
-            Life, at your pace.
-          </h1>
-          <p className="text-body-lg text-ink-secondary max-w-md">
-            Speak in Hindi, English, or mix both freely.
-            Take as long as you need — Swayam listens at your pace.
-          </p>
-        </div>
-      )}
+      <div className="space-y-3 animate-fade-in">
+        <p className="text-support text-ink-tertiary">Namaste · नमस्ते</p>
+        <h1 className="font-editorial text-display text-forest leading-[1.1]">
+          Life, at your pace.
+        </h1>
+        <p className="text-body-lg text-ink-secondary max-w-md">
+          Speak in Hindi, English, or mix both freely.
+          Take as long as you need — Swayam listens at your pace.
+        </p>
+      </div>
 
       {/* Voice workspace */}
       <div className="bg-surface rounded-xl border border-border-subtle p-6 lg:p-8 space-y-4">
         <Waveform />
-
         <div className="flex justify-center py-1">
           <MicButton onClick={toggleListening} />
         </div>
-
         <VoiceStatus />
-        <ActionPreview />
       </div>
-
-      <ConversationHistory />
 
       {/* Task shortcuts */}
       {isIdle && (

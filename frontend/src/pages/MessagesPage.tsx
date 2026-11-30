@@ -2,8 +2,6 @@ import { useEffect, useState } from 'react';
 import { MicButton } from '../components/MicButton';
 import { Waveform } from '../components/Waveform';
 import { VoiceStatus } from '../components/VoiceStatus';
-import { ConversationHistory } from '../components/ConversationHistory';
-import { ActionPreview } from '../components/ActionPreview';
 import { useVoiceSession } from '../hooks/useVoiceSession';
 import { api } from '../services/api';
 import { Inbox, Check, Clock } from 'lucide-react';
@@ -56,7 +54,7 @@ export function MessagesPage() {
       <div className="flex items-end justify-between">
         <div>
           <h1 className="font-editorial text-title text-forest">Messages</h1>
-          <p className="text-support text-ink-tertiary mt-0.5">संदेश</p>
+          <p className="text-support text-ink-tertiary mt-0.5">संदेश · Voice messaging</p>
         </div>
         <div className="flex gap-1 bg-sage-50 rounded-lg p-0.5">
           <button
@@ -131,20 +129,16 @@ export function MessagesPage() {
             </div>
           </div>
 
-          {/* Voice compose area */}
           <div className="bg-surface rounded-xl border border-border-subtle p-6 space-y-4">
             <p className="text-support text-ink-tertiary text-center">
-              Say something like: "Mummy ko message bhejo ki main ghar aa raha hoon"
+              Say: "Mummy ko message bhejo ki main ghar aa raha hoon"
             </p>
             <Waveform />
             <div className="flex justify-center py-1">
               <MicButton onClick={toggleListening} size="compact" />
             </div>
             <VoiceStatus />
-            <ActionPreview />
           </div>
-
-          <ConversationHistory />
         </div>
       )}
     </div>

@@ -2,10 +2,9 @@ import { useEffect, useState } from 'react';
 import { MicButton } from '../components/MicButton';
 import { Waveform } from '../components/Waveform';
 import { VoiceStatus } from '../components/VoiceStatus';
-import { ConversationHistory } from '../components/ConversationHistory';
 import { useVoiceSession } from '../hooks/useVoiceSession';
 import { api } from '../services/api';
-import { FileSearch, Zap, Calendar, IndianRupee, User, MapPin } from 'lucide-react';
+import { Zap, IndianRupee, User, MapPin } from 'lucide-react';
 
 export function DocumentsPage() {
   const { toggleListening, speak } = useVoiceSession();
@@ -27,7 +26,6 @@ export function DocumentsPage() {
 
       {data && (
         <div className="bg-surface rounded-xl border border-border-subtle overflow-hidden">
-          {/* Bill header — styled like a real document */}
           <div className="px-5 py-4 border-b border-border-subtle bg-sage-50/50">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3">
@@ -42,7 +40,6 @@ export function DocumentsPage() {
             </div>
           </div>
 
-          {/* Key figures */}
           <div className="grid grid-cols-2 divide-x divide-border-subtle border-b border-border-subtle">
             <div className="px-5 py-4">
               <p className="text-label text-ink-faint uppercase">Amount Due</p>
@@ -54,7 +51,6 @@ export function DocumentsPage() {
             </div>
           </div>
 
-          {/* Details grid */}
           <div className="px-5 py-4 space-y-3">
             <div className="grid grid-cols-2 gap-4">
               <div className="flex items-center gap-2.5">
@@ -101,10 +97,9 @@ export function DocumentsPage() {
         </div>
       )}
 
-      {/* Voice query area */}
       <div className="bg-surface rounded-xl border border-border-subtle p-6 space-y-4">
         <p className="text-support text-ink-tertiary text-center">
-          Ask anything — "Mera bill kitna hai?" or "Due date kya hai?"
+          Say: "Mera bill kitna hai?" or "Due date kya hai?"
         </p>
         <Waveform />
         <div className="flex justify-center py-1">
@@ -112,8 +107,6 @@ export function DocumentsPage() {
         </div>
         <VoiceStatus />
       </div>
-
-      <ConversationHistory />
     </div>
   );
 }

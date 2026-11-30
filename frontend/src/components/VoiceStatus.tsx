@@ -11,7 +11,7 @@ const STATE_CONFIG: Record<string, { text: string; textHi: string; className: st
   executing: { text: 'Working on it…', textHi: 'कर रहा हूँ…', className: 'text-status-processing' },
   completed: { text: 'Done', textHi: 'हो गया', className: 'text-status-success' },
   cancelled: { text: 'Cancelled', textHi: 'रद्द', className: 'text-ink-tertiary' },
-  error: { text: 'Something went wrong', textHi: 'कुछ गड़बड़ हुई', className: 'text-status-error' },
+  error: { text: 'Try typing your command instead', textHi: 'नीचे टाइप करें', className: 'text-status-error' },
 };
 
 export function VoiceStatus() {

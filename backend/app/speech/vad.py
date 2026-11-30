@@ -12,11 +12,13 @@ def get_vad_model():
         return _vad_model
     try:
         import torch
+        torch.hub.set_dir(str(__import__('pathlib').Path(__file__).resolve().parent.parent.parent / 'models_cache' / 'torch_hub'))
         model, utils = torch.hub.load(
             repo_or_dir="snakers4/silero-vad",
             model="silero_vad",
             force_reload=False,
             onnx=True,
+            trust_repo=True,
         )
         _vad_model = model
         logger.info("Silero VAD model loaded")

@@ -6,7 +6,7 @@ export function ActionPreview() {
 
   if (!action) return null;
 
-  const params = action.parameters as Record<string, unknown>;
+  const params = (action.parameters || action) as Record<string, unknown>;
 
   const statusStyles: Record<string, string> = {
     pending_confirmation: 'bg-status-warning-light text-status-warning',
@@ -24,12 +24,15 @@ export function ActionPreview() {
     query_document: Search,
   };
 
-  const Icon = iconMap[action.action_type] || AlertCircle;
-  const statusClass = statusStyles[action.status] || 'bg-sage-50 text-ink-secondary';
+  const actionType = action.action_type || (action as any).type || 'unknown';
+  const actionStatus = action.status || (action as any).status || 'confirmed';
 
-  const friendlyType = action.action_type
+  const Icon = iconMap[actionType] || AlertCircle;
+  const statusClass = statusStyles[actionStatus] || 'bg-sage-50 text-ink-secondary';
+
+  const friendlyType = (actionType || 'Action')
     .replace(/_/g, ' ')
-    .replace(/\b\w/g, (c) => c.toUpperCase());
+    .replace(/\b\w/g, (c: string) => c.toUpperCase());
 
   return (
     <div
@@ -43,11 +46,11 @@ export function ActionPreview() {
         </div>
         <span className="text-support font-medium text-ink">{friendlyType}</span>
         <span className={`ml-auto text-[0.6875rem] font-medium px-2 py-0.5 rounded ${statusClass}`}>
-          {action.status.replace(/_/g, ' ')}
+          {(actionStatus || '').replace(/_/g, ' ')}
         </span>
       </div>
 
-      {action.action_type === 'send_message' && (
+      {actionType === 'send_message' && (
         <div className="space-y-2">
           <div className="flex gap-2 text-[0.875rem]">
             <span className="text-ink-tertiary w-16 flex-shrink-0">To</span>
@@ -64,14 +67,14 @@ export function ActionPreview() {
         </div>
       )}
 
-      {action.missing_fields.length > 0 && (
+      {action.missing_fields && action.missing_fields.length > 0 && (
         <div className="mt-3 flex items-start gap-2 text-[0.8125rem] text-status-warning bg-status-warning-light rounded-md px-3 py-2">
           <AlertCircle className="w-3.5 h-3.5 mt-0.5 flex-shrink-0" strokeWidth={2} />
           <span>Need: {action.missing_fields.join(', ')}</span>
         </div>
       )}
 
-      {action.status === 'pending_confirmation' && (
+      {actionStatus === 'pending_confirmation' && (
         <div className="mt-3 pt-3 border-t border-border-subtle flex items-center gap-2 text-support text-ink-secondary">
           <Check className="w-3.5 h-3.5 text-status-success" strokeWidth={2} />
           <span>Say <strong>"haan"</strong> to confirm or <strong>"nahi"</strong> to cancel</span>

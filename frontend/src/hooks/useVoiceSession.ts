@@ -5,9 +5,13 @@ import { api } from '../services/api';
 import { useVoiceStore } from '../stores/voiceStore';
 import { useProfileStore } from '../stores/profileStore';
 
+const SpeechRecognition = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
+
 export function useVoiceSession() {
   const captureRef = useRef<AudioCapture | null>(null);
   const speechRef = useRef<SpeechOutput | null>(null);
+  const recognitionRef = useRef<any>(null);
+  const browserTranscriptRef = useRef<string>('');
   const silenceTimerRef = useRef<number>(0);
   const silenceStartRef = useRef<number>(0);
   const hasSpeechRef = useRef(false);
@@ -39,23 +43,12 @@ export function useVoiceSession() {
     [profile, store],
   );
 
-  const processAudio = useCallback(
-    async (audioBlob: Blob) => {
-      store.setProcessing(true);
-      store.setConversationState('transcribing');
+  const handleTranscript = useCallback(
+    async (text: string) => {
+      store.addTurn({ role: 'user', text, timestamp: Date.now() });
+      store.setConversationState('interpreting');
 
       try {
-        const result = await api.transcribe(audioBlob);
-        if (!result.text || result.text.startsWith('[')) {
-          store.setConversationState('error');
-          speak('Audio samajh nahi aaya. Kya aap dobara bolenge?');
-          store.setProcessing(false);
-          return;
-        }
-
-        store.addTurn({ role: 'user', text: result.text, timestamp: Date.now() });
-        store.setConversationState('interpreting');
-
         let sessionId = store.sessionId;
         if (!sessionId) {
           const session = await api.createSession(profile.preferred_language);
@@ -63,7 +56,7 @@ export function useVoiceSession() {
           store.setSessionId(sessionId);
         }
 
-        const response = await api.sendTurn(sessionId, result.text);
+        const response = await api.sendTurn(sessionId, text);
         const responseText = (response.response_text as string) || '';
         const action = response.action as Record<string, unknown> | undefined;
         const state = (response.state as string) || 'idle';
@@ -98,6 +91,47 @@ export function useVoiceSession() {
       }
     },
     [store, profile, speak],
+  );
+
+  const processAudio = useCallback(
+    async (audioBlob: Blob) => {
+      store.setProcessing(true);
+      store.setConversationState('transcribing');
+
+      try {
+        const result = await api.transcribe(audioBlob);
+        if (!result.text || result.text.startsWith('[')) {
+          store.setConversationState('error');
+          speak('Audio samajh nahi aaya. Kya aap dobara bolenge?');
+          store.setProcessing(false);
+          return;
+        }
+        await handleTranscript(result.text);
+      } catch {
+        const browserText = browserTranscriptRef.current.trim();
+        if (browserText) {
+          await handleTranscript(browserText);
+        } else {
+          store.setConversationState('idle');
+          store.addTurn({
+            role: 'assistant',
+            text: 'Aapki awaaz samajh nahi aayi. Dobara boliye ya text input use karein.',
+            timestamp: Date.now(),
+          });
+          store.setProcessing(false);
+        }
+      }
+    },
+    [store, speak, handleTranscript],
+  );
+
+  const sendText = useCallback(
+    async (text: string) => {
+      if (!text.trim() || store.isProcessing) return;
+      store.setProcessing(true);
+      await handleTranscript(text.trim());
+    },
+    [store, handleTranscript],
   );
 
   const startListening = useCallback(async () => {
@@ -147,6 +181,34 @@ export function useVoiceSession() {
       hasSpeechRef.current = false;
       silenceStartRef.current = 0;
 
+      // Start browser speech recognition alongside audio capture
+      browserTranscriptRef.current = '';
+      if (SpeechRecognition) {
+        try {
+          const recognition = new SpeechRecognition();
+          recognition.continuous = true;
+          recognition.interimResults = true;
+          recognition.lang = profile.preferred_language === 'en' ? 'en-IN' : 'hi-IN';
+          recognition.onresult = (event: any) => {
+            let final = '';
+            let interim = '';
+            for (let i = 0; i < event.results.length; i++) {
+              if (event.results[i].isFinal) {
+                final += event.results[i][0].transcript;
+              } else {
+                interim += event.results[i][0].transcript;
+              }
+            }
+            browserTranscriptRef.current = final || interim;
+          };
+          recognition.onerror = () => {};
+          recognition.start();
+          recognitionRef.current = recognition;
+        } catch {
+          recognitionRef.current = null;
+        }
+      }
+
       const updateWaveform = () => {
         if (captureRef.current?.recording) {
           const data = captureRef.current.getWaveformData();
@@ -162,6 +224,12 @@ export function useVoiceSession() {
 
   const stopListening = useCallback(() => {
     cancelAnimationFrame(animFrameRef.current);
+
+    if (recognitionRef.current) {
+      try { recognitionRef.current.stop(); } catch {}
+      recognitionRef.current = null;
+    }
+
     if (!captureRef.current) return;
 
     const blob = captureRef.current.stop();
@@ -195,6 +263,7 @@ export function useVoiceSession() {
     stopListening,
     toggleListening,
     speak,
+    sendText,
     isListening: store.isListening,
     isSpeaking: store.isSpeaking,
     isProcessing: store.isProcessing,

@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react';
 import { MicButton } from '../components/MicButton';
 import { Waveform } from '../components/Waveform';
 import { VoiceStatus } from '../components/VoiceStatus';
-import { ConversationHistory } from '../components/ConversationHistory';
 import { useVoiceSession } from '../hooks/useVoiceSession';
 import { api } from '../services/api';
 import { FileText, Download, Check } from 'lucide-react';
@@ -122,7 +121,6 @@ export function FormsPage() {
         </div>
       )}
 
-      {/* Voice interaction */}
       <div className="bg-surface rounded-xl border border-border-subtle p-6 space-y-4">
         <p className="text-support text-ink-tertiary text-center">
           Say "Pension ka form bharna hai" to start filling
@@ -133,8 +131,6 @@ export function FormsPage() {
         </div>
         <VoiceStatus />
       </div>
-
-      <ConversationHistory />
     </div>
   );
 }
