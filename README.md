@@ -78,6 +78,11 @@ docker compose up --build
 
 Then open **http://localhost:3000** (backend API on port 8000). The first build downloads the speech model and takes several minutes; the frontend starts once the backend health check passes.
 
+### Option 3: Deploy on Render
+
+`render.yaml` defines two services in the same region: a private `backend` (needs about 2 GB RAM, so the `standard` plan) and a public `swayam` frontend that proxies `/api` to it.
+In the Render dashboard choose **New → Blueprint**, select this repository and apply. The first build is slow (it downloads PyTorch and the speech model). Then open `https://<your-service>.onrender.com/api/health` and confirm it says `healthy` before sharing the link. If it does not, the app is showing mock data (see the warning above).
+
 ### No API keys required
 
 Everything runs locally out of the box. You do not need to create a `.env` file; to change defaults, copy `.env.example` to `.env` (variables use the `SWAYAM_` prefix).

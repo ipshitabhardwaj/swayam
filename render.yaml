@@ -1,0 +1,27 @@
+# Render Blueprint: deploys Swayam as two services from this repo.
+# Dashboard -> New -> Blueprint -> pick this GitHub repo.
+services:
+  # Private backend (FastAPI + faster-whisper + Silero VAD).
+  # The speech models need roughly 2 GB RAM, so use "standard" (the 512 MB free/starter plans will run out of memory).
+  # The service is named "backend" so the frontend's nginx.conf (proxy_pass http://backend:8000) works unchanged.
+  - type: pserv
+    name: backend
+    runtime: docker
+    region: singapore
+    plan: standard
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: ./backend
+
+  # Public frontend (nginx serving the React build and proxying /api to the backend).
+  # Use a paid plan so it never sleeps: a sleeping service makes the app fall back to mock data.
+  - type: web
+    name: swayam
+    runtime: docker
+    region: singapore
+    plan: starter
+    dockerfilePath: ./frontend/Dockerfile
+    dockerContext: ./frontend
+    healthCheckPath: /
+    envVars:
+      - key: PORT
+        value: "80"
