@@ -291,7 +291,7 @@ Note: the frontend also starts Chrome's built-in speech recognition alongside th
 ## Team
 
 **Team Cygnus** — Wispr Flow × Build for Bharat Hackathon
-Ipshita Bhardwaj · Jashanpreet Kaur
+Jashanpreet Kaur · Ipshita Bhardwaj
 
 ## License
 
