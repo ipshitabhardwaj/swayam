@@ -25,13 +25,13 @@
 |---------|--------|-------|
 | Speech comparison laboratory | ✅ Done | Side-by-side fixed vs adaptive |
 | Reproducible evaluation | ✅ Done | Comparison API endpoint |
-| Government form workflow | ✅ Done | Pension template, voice-guided |
-| Document understanding | ✅ Done | Sample electricity bill, queries |
+| Government form workflow | 🟡 Partial | Pension template page; voice field-filling not wired in UI |
+| Document understanding | 🟡 Partial | Sample bill page; backend answers queries, UI doesn't show them yet |
 | Hands-free navigation | ✅ Done | Voice command router |
 | Multilingual parsing | ✅ Done | Hindi, English, Hinglish patterns |
 | Error recovery | ✅ Done | Noise, missing info, corrections |
 | Accessibility settings | ✅ Done | Full settings page |
-| Automated tests | ✅ Done | 38 passing tests |
+| Automated tests | ✅ Done | 48 tests (38 unit + 10 API) |
 | Documentation | ✅ Done | README, docs/ directory |
 
 ## P2: Additional Enhancements
@@ -49,11 +49,12 @@
 
 ## Test Results
 
-- **Endpointing tests**: 8/8 passing
-- **Intent extraction tests**: 15/15 passing
-- **Conversation tests**: 8/8 passing
-- **Document tests**: 7/7 passing
-- **Total**: 38/38 passing
+- **Endpointing tests**: 8 tests
+- **Intent extraction tests**: 14 tests
+- **Conversation tests**: 9 tests
+- **Document tests**: 7 tests
+- **API integration tests**: 10
+- **Total**: 48 (run `python -m pytest tests/ -v` to confirm)
 
 ## Known Limitations
 
